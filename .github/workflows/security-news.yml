@@ -1,0 +1,30 @@
+name: 資安日報 Daily Security News
+
+on:
+  schedule:
+    - cron: '0 0 * * *'  # 00:00 UTC = 08:00 Taipei (UTC+8)
+  workflow_dispatch:      # 手動觸發，方便測試
+
+jobs:
+  send-security-news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Fetch and send security news
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
+        run: python scripts/security_news.py
